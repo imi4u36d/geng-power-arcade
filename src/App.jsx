@@ -302,10 +302,11 @@ function StartModal({ hero, onStart, onCloseHelp, showHelp }) {
   )
 }
 
-function ResultModal({ score, stats, hero, bestScore, onRestart }) {
+function ResultModal({ score, stats, hero, bestScore, onRestart, onClose }) {
   const rank = score >= 5000 ? ['夯', '你就是移动梗库'] : score >= 3200 ? ['顶级', '网感全天候在线'] : score >= 1800 ? ['人上人', '可以照顾手机了'] : score >= 800 ? ['NPC', '再刷十分钟吧'] : ['拉', '建议连接互联网']
   return (
     <div className="modal-card result-card">
+      <button className="modal-close" onClick={onClose} aria-label="关闭结算"><X size={19} /></button>
       <span className="modal-kicker">本局评级</span>
       <div className="rank-seal">{rank[0]}</div>
       <h1>{rank[1]}</h1>
@@ -513,6 +514,11 @@ function App() {
     setPhase('playing')
     beep('skill')
   }, [beep, resetGame])
+
+  const closeResult = useCallback(() => {
+    resetGame()
+    setPhase('ready')
+  }, [resetGame])
 
   const resolveEvent = useCallback((success, label) => {
     if (!activeEvent || resolvedEventsRef.current.has(activeEvent.id)) return
@@ -820,7 +826,7 @@ function App() {
                 <div className="modal-card pause-card"><Pause size={38} /><span className="modal-kicker">休息一下</span><h1>梗先暂停</h1><p>你的网感已经原地保存。</p><button className="primary-button" onClick={() => setPhase('playing')}><Play size={17} /> 继续接梗</button></div>
               </div>
             )}
-            {phase === 'result' && <div className="arena-overlay"><ResultModal score={score} stats={stats} hero={hero} bestScore={bestScores[hero.id] || 0} onRestart={startGame} /></div>}
+            {phase === 'result' && <div className="arena-overlay"><ResultModal score={score} stats={stats} hero={hero} bestScore={bestScores[hero.id] || 0} onRestart={startGame} onClose={closeResult} /></div>}
           </div>
 
           <div className="skill-bar">
